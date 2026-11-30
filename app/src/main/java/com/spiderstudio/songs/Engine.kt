@@ -48,7 +48,25 @@ object Engine {
 
     fun findUrl(text: String?): String? = text?.let { URL_RE.find(it)?.value }
 
-    fun videoId(url: String): String = ID_RE.find(url)?.groupValues?.get(1) ?: url
+    fun isYoutube(url: String): Boolean {
+        val h = try { java.net.URI(url).host?.lowercase() ?: "" } catch (e: Exception) { "" }
+        return h == "youtu.be" || h.endsWith("youtube.com") || h.endsWith("youtube-nocookie.com")
+    }
+
+    /** رابط من مواقع نعرف نتعامل معها (يوتيوب أو مواقع التواصل). */
+    fun isSupportedLink(url: String): Boolean =
+        isYoutube(url) || Cookies.siteFor(url) != null
+
+    private fun normalizeUrl(url: String): String = try {
+        val u = java.net.URI(url)
+        ((u.host ?: "").removePrefix("www.") + (u.path ?: "")).trimEnd('/').ifEmpty { url }
+    } catch (e: Exception) {
+        url
+    }
+
+    /** معرّف ثابت للمقطع: يوتيوب بمعرّفه، والمواقع الثانية بالرابط بدون المعاملات. */
+    fun videoId(url: String): String =
+        if (isYoutube(url)) ID_RE.find(url)?.groupValues?.get(1) ?: url else normalizeUrl(url)
 
     /** مفتاح سجل المنزّل: الصوت بالمعرّف فقط (توافق مع القديم)، والفيديو بالمعرّف + الدقة. */
     fun archiveKey(url: String, fmt: String): String =
@@ -91,6 +109,7 @@ object Engine {
         onProgress: (Int) -> Unit,
         isCanceled: () -> Boolean,
     ): Result {
+        if (!isYoutube(url)) return Ytdlp.download(context, url, fmt, onTitle, onMeta, onProgress, isCanceled)
         init()
         if (isCanceled()) throw Canceled()
 
@@ -338,6 +357,7 @@ object Engine {
 
     /** يحلّل رابط فيديو: العنوان والغلاف والصيغ المتاحة مع أحجامها (للورقة السفلية). خارج الـ main thread. */
     fun analyze(ctx: Context, url: String): Analysis {
+        if (!isYoutube(url)) return Ytdlp.analyze(ctx, url)
         init()
         val info = StreamInfo.getInfo(ServiceList.YouTube, url)
         val artist = (info.uploaderName ?: "").removeSuffix(" - Topic")
@@ -557,7 +577,7 @@ object Engine {
     }
 
     /** نسخة مصغّرة (240px) من الغلاف بالتخزين الداخلي لعرضها بالقائمة. */
-    private fun saveThumb(context: Context, id: String, jpeg: ByteArray): String? = try {
+    internal fun saveThumb(context: Context, id: String, jpeg: ByteArray): String? = try {
         val bmp = BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size) ?: throw IOException("bad cover")
         val small = Bitmap.createScaledBitmap(bmp, 240, 240, true)
         val dir = java.io.File(context.filesDir, "covers").apply { mkdirs() }
@@ -568,7 +588,7 @@ object Engine {
         null
     }
 
-    private fun squareJpeg(bytes: ByteArray): ByteArray? {
+    internal fun squareJpeg(bytes: ByteArray): ByteArray? {
         val bmp = BitmapFactory.decodeByteArray(bytes, 0, bytes.size) ?: return null
         val w = bmp.width
         val h = bmp.height
@@ -642,13 +662,16 @@ object Engine {
         return pos
     }
 
-    private fun safeName(name: String?): String {
+    internal fun safeName(name: String?): String {
         val s = (name ?: "").replace(Regex("[<>:\"/\\\\|?*\\x00-\\x1f]"), "_").trim(' ', '.')
         return s.take(80).ifEmpty { "song" }
     }
 
     /** رسالة خطأ مفهومة بالعربي. */
     fun explain(e: Throwable): String = when (e) {
+        is Ytdlp.LoginRequired -> "يحتاج تسجيل دخول لـ ${e.siteLabel} (الإعدادات ← الحسابات)" +
+            if (e.expired) " — الجلسة منتهية" else ""
+        is Ytdlp.Failure -> e.message ?: "فشل التنزيل"
         is ReCaptchaException -> "يوتيوب طلب تحقق، حاول لاحقاً"
         is ContentNotAvailableException -> "المحتوى غير متاح (خاص/محذوف/مقيّد بالعمر أو المنطقة)"
         is ExtractionException -> "فشل الاستخراج، غالباً يوتيوب تغيّر وتحتاج المكتبة تحديث (${e.message})"

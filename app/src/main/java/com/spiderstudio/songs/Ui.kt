@@ -1,6 +1,8 @@
 package com.spiderstudio.songs
 
 import android.content.Context
+import android.content.Intent
+import android.widget.Toast
 import android.graphics.BitmapFactory
 import android.text.format.Formatter
 import androidx.compose.foundation.BorderStroke
@@ -61,6 +63,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -89,6 +93,9 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** حالة حقل الرابط ورسالة الحالة (تعيش طول عمر التطبيق). */
 object UiState {
@@ -108,6 +115,9 @@ object UiState {
 
     // نافذة تأكيد عامة (مثلاً: المقطع منزّل من قبل)
     var confirm by mutableStateOf<Confirm?>(null)
+
+    // بتزيد كل ما التطبيق يرجع للواجهة (لتحديث حالة الحسابات بعد تسجيل الدخول)
+    var resumeTick by mutableIntStateOf(0)
 }
 
 class Confirm(
@@ -474,6 +484,7 @@ private fun SettingsScreen() {
     var confirmClear by remember { mutableStateOf(false) }
     var wifiOnly by remember { mutableStateOf(Store.wifiOnly(ctx)) }
     var showAbout by remember { mutableStateOf(false) }
+    var accountsTick by remember { mutableIntStateOf(0) }
 
     if (showAbout) {
         androidx.activity.compose.BackHandler { showAbout = false }
@@ -522,6 +533,66 @@ private fun SettingsScreen() {
             HorizontalDivider(color = C.Border)
             SettingRow("سجل التنزيلات السابقة", "بيستعمله التطبيق ليحذّرك لو نزّلت المقطع قبل") {
                 TextButton(onClick = { confirmClear = true }) { Text("مسح", color = C.Red) }
+            }
+        }
+
+        SettingsSection("الحسابات") {
+            Cookies.SITES.forEachIndexed { i, site ->
+                if (i > 0) HorizontalDivider(color = C.Border)
+                val logged = remember(UiState.resumeTick, accountsTick) { Cookies.isLoggedIn(ctx, site) }
+                SettingRow(
+                    site.label,
+                    if (logged) "مسجّل الدخول" else "غير مسجّل — بيطلب الدخول بس لما الموقع يحتاجه",
+                ) {
+                    TextButton(onClick = {
+                        if (logged) {
+                            Cookies.logout(ctx, site)
+                            accountsTick++
+                        } else {
+                            ctx.startActivity(Intent(ctx, LoginActivity::class.java).putExtra("site", site.key))
+                        }
+                    }) {
+                        Text(if (logged) "تسجيل خروج" else "تسجيل دخول", color = if (logged) C.Red else C.Teal)
+                    }
+                }
+            }
+        }
+
+        SettingsSection("محرك مواقع التواصل") {
+            var ver by remember { mutableStateOf<String?>(null) }
+            var busy by remember { mutableStateOf(false) }
+            val scope = rememberCoroutineScope()
+            val used = Store.ytdlpUsed(ctx)
+            LaunchedEffect(used) {
+                if (used) ver = withContext(Dispatchers.IO) { try { Ytdlp.version(ctx) ?: "—" } catch (e: Throwable) { "—" } }
+            }
+            SettingRow(
+                "yt-dlp",
+                when {
+                    busy -> "جاري التحديث…"
+                    ver != null -> "النسخة $ver"
+                    used -> "جاري القراءة…"
+                    else -> "بيشتغل أول ما تنزّل من موقع تواصل. بيتحدّث تلقائياً مرة باليوم على الواي فاي."
+                },
+            ) {
+                TextButton(
+                    enabled = !busy,
+                    onClick = {
+                        busy = true
+                        scope.launch {
+                            val res = withContext(Dispatchers.IO) {
+                                try { Result.success(Ytdlp.update(ctx)) } catch (e: Throwable) { Result.failure(e) }
+                            }
+                            busy = false
+                            res.onSuccess {
+                                ver = it.third ?: ver
+                                Toast.makeText(ctx, "yt-dlp: ${it.first}", Toast.LENGTH_LONG).show()
+                            }.onFailure {
+                                Toast.makeText(ctx, "فشل التحديث: ${it.message}", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    },
+                ) { Text(if (busy) "جاري…" else "تحديث الآن", color = C.Teal) }
             }
         }
 

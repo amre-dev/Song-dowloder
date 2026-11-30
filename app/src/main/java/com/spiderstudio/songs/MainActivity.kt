@@ -20,6 +20,16 @@ class MainActivity : ComponentActivity() {
             navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
         )
         Queue.load(this)
+        Thread {
+            try {
+                val day = 24L * 3600 * 1000
+                if (Store.ytdlpUsed(this) && System.currentTimeMillis() - Store.lastYtdlpUpdate(this) > day && Ytdlp.isUnmetered(this)) {
+                    Ytdlp.update(this)
+                }
+            } catch (e: Throwable) {
+                Log.e("Amrtune", "auto update failed", e)
+            }
+        }.start()
         SearchState.history = Store.searchHistory(this)
         setContent {
             AmrtuneTheme {
@@ -40,6 +50,19 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleShare(intent)
     }
 
+    private var pendingLoginRetry: String? = null
+
+    override fun onResume() {
+        super.onResume()
+        UiState.resumeTick++
+        val u = pendingLoginRetry
+        if (u != null) {
+            pendingLoginRetry = null
+            val site = Cookies.siteFor(u)
+            if (site != null && Cookies.isLoggedIn(this, site)) openOptionsFor(u)
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -50,7 +73,7 @@ class MainActivity : ComponentActivity() {
         super.onWindowFocusChanged(hasFocus)
         // لصق تلقائي لرابط يوتيوب منسوخ لما يكون الحقل فاضي
         if (hasFocus && UiState.url.isEmpty()) {
-            Engine.findUrl(readClipboard())?.takeIf { it.contains("youtu") }?.let { UiState.url = it }
+            Engine.findUrl(readClipboard())?.takeIf { Engine.isSupportedLink(it) }?.let { UiState.url = it }
         }
     }
 
@@ -104,9 +127,31 @@ class MainActivity : ComponentActivity() {
                 runOnUiThread { if (seq == analyzeSeq && UiState.sheetOpen) UiState.analysis = a }
             } catch (e: Throwable) {
                 Log.e("Amrtune", "analyze failed", e)
-                runOnUiThread { if (seq == analyzeSeq && UiState.sheetOpen) UiState.sheetError = Engine.explain(e) }
+                runOnUiThread {
+                    if (seq == analyzeSeq && UiState.sheetOpen) {
+                        if (e is Ytdlp.LoginRequired) askLogin(e, url) else UiState.sheetError = Engine.explain(e)
+                    }
+                }
             }
         }.start()
+    }
+
+    /** الموقع طلب تسجيل دخول: نعرض نافذة، وبعد ما يسجّل بنعيد تحليل الرابط تلقائياً. */
+    private fun askLogin(e: Ytdlp.LoginRequired, url: String) {
+        UiState.sheetOpen = false
+        UiState.confirm = Confirm(
+            title = "يحتاج تسجيل دخول",
+            message = if (e.expired) {
+                "جلسة ${e.siteLabel} منتهية أو الحساب ما بيقدر يشوف هالمحتوى. تسجّل الدخول من جديد؟"
+            } else {
+                "هالمحتوى بيحتاج تسجيل دخول لـ ${e.siteLabel}. بتدخل من صفحة الموقع نفسها وكلمة سرّك ما بتمرّ على التطبيق، وبتسجّل مرة وحدة بس."
+            },
+            positive = "تسجيل الدخول",
+            onPositive = {
+                pendingLoginRetry = url
+                startActivity(Intent(this, LoginActivity::class.java).putExtra("site", e.siteKey))
+            },
+        )
     }
 
     // ---------- البحث ----------
@@ -118,7 +163,7 @@ class MainActivity : ComponentActivity() {
         val q = raw.trim()
         if (q.isEmpty()) return
         // رابط يوتيوب ملصوق بحقل البحث: نفتح خياراته مباشرة
-        Engine.findUrl(q)?.takeIf { it.contains("youtu") }?.let { openOptionsFor(it); return }
+        Engine.findUrl(q)?.takeIf { Engine.isSupportedLink(it) }?.let { openOptionsFor(it); return }
 
         SearchState.query = q
         Store.addSearch(this, q)

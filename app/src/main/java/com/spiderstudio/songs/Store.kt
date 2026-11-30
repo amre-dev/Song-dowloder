@@ -46,6 +46,13 @@ object Store {
     fun wifiOnly(c: Context): Boolean = p(c).getBoolean("wifi_only", false)
     fun setWifiOnly(c: Context, v: Boolean) = p(c).edit().putBoolean("wifi_only", v).apply()
 
+    /** بدأ المستخدم يستعمل محرك yt-dlp (بعدها منفعّل التحديث التلقائي اليومي). */
+    fun ytdlpUsed(c: Context): Boolean = p(c).getBoolean("ytdlp_used", false)
+    fun markYtdlpUsed(c: Context) = p(c).edit().putBoolean("ytdlp_used", true).apply()
+
+    fun lastYtdlpUpdate(c: Context): Long = p(c).getLong("ytdlp_last_update", 0L)
+    fun markYtdlpUpdated(c: Context) = p(c).edit().putLong("ytdlp_last_update", System.currentTimeMillis()).apply()
+
     fun isDone(c: Context, id: String): Boolean =
         p(c).getStringSet("done", emptySet())?.contains(id) == true
 

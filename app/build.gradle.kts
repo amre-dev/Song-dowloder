@@ -14,11 +14,11 @@ android {
         applicationId = "com.spiderstudio.songs"
         minSdk = 29
         targetSdk = 34
-        versionCode = 12
-        versionName = "1.0"
+        versionCode = 13
+        versionName = "1.1"
 
         // كود MP3 الأصلي (LAME): نكتفي بمعمارية الموبايلات الحديثة
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        ndk { abiFilters += listOf("arm64-v8a") }   // yt-dlp (بايثون+ffmpeg) ثقيل: معمارية موبايلات اليوم فقط
     }
 
     externalNativeBuild {
@@ -53,6 +53,8 @@ android {
     buildFeatures { compose = true }
 
     packaging {
+        // مكتبة youtubedl-android بتحتاج استخراج المكتبات الأصلية (python/ffmpeg) من الـ APK
+        jniLibs { useLegacyPackaging = true }
         resources.excludes += setOf("META-INF/*.kotlin_module", "META-INF/DEPENDENCIES", "META-INF/LICENSE*", "META-INF/NOTICE*")
     }
 }
@@ -68,6 +70,10 @@ dependencies {
     implementation("androidx.compose.material:material-icons-core")
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.8.1")
+
+    // yt-dlp لمواقع التواصل (إنستغرام، فيسبوك، X…)
+    implementation("io.github.junkfood02.youtubedl-android:library:0.18.1")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:0.18.1")
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.0.4")
 }
 

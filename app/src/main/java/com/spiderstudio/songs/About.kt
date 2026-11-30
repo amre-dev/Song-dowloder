@@ -39,6 +39,10 @@ private class Lib(val name: String, val license: String, val by: String)
 private val LIBS = listOf(
     Lib("NewPipe Extractor", "GPL-3.0", "فريق NewPipe — استخراج روابط الميديا"),
     Lib("LAME", "LGPL-2.1", "مشروع LAME — تشفير MP3"),
+    Lib("yt-dlp", "Unlicense", "مجتمع yt-dlp — استخراج وتنزيل مواقع التواصل"),
+    Lib("youtubedl-android", "GPL-3.0", "yausername / JunkFood02 — تشغيل yt-dlp على أندرويد"),
+    Lib("Python", "PSF-2.0", "Python Software Foundation — (مضمّن مع yt-dlp)"),
+    Lib("FFmpeg", "LGPL-2.1+ / GPL (حسب البناء)", "مشروع FFmpeg — دمج وتحويل الصوت والفيديو"),
     Lib("OkHttp", "Apache-2.0", "Square — الاتصال بالشبكة"),
     Lib("Jetpack Compose و Material 3", "Apache-2.0", "Google — الواجهة"),
     Lib("AndroidX Activity", "Apache-2.0", "Google"),
@@ -100,7 +104,8 @@ fun AboutScreen(onBack: () -> Unit) {
         Section("الخصوصية") {
             Text(
                 "كل شي بيصير على جهازك. التطبيق بيطلب: الإنترنت (للتنزيل)، وحالة الشبكة (لخيار واي فاي فقط)، " +
-                    "والإشعارات (لتقدّم التنزيل واكتماله). الملفات بتنحفظ بمجلدَي الموسيقى والأفلام.",
+                    "والإشعارات (لتقدّم التنزيل واكتماله). الملفات بتنحفظ بمجلدَي الموسيقى والأفلام. " +
+                    "لو سجّلت دخولك لموقع تواصل، جلسة الدخول (مو كلمة السر) بتنحفظ مشفّرة على جهازك وبتقدر تحذفها من الإعدادات.",
                 color = C.Muted, fontSize = 13.sp, lineHeight = 21.sp,
             )
         }

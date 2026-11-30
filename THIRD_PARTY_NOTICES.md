@@ -9,6 +9,10 @@ It uses the following third-party components:
 | NewPipe Extractor (`TeamNewPipe/NewPipeExtractor`) | GPL-3.0 | media link extraction |
 | LAME 3.100 (libmp3lame) | LGPL-2.1 | MP3 encoding; source is fetched at build time from the official release archive |
 | OkHttp | Apache-2.0 | networking |
+| yt-dlp | Unlicense | media extraction for social-media sites (updated in-app) |
+| youtubedl-android (yausername / JunkFood02 fork) | GPL-3.0 | runs yt-dlp on Android |
+| Python | PSF-2.0 | bundled with yt-dlp |
+| FFmpeg | LGPL-2.1+ / GPL (build dependent) | merging and converting audio/video |
 | Jetpack Compose, Material 3, AndroidX Activity | Apache-2.0 | UI |
 | Kotlin Coroutines | Apache-2.0 | concurrency |
 | Mozilla Rhino | MPL-2.0 | transitive (NewPipe Extractor) |
