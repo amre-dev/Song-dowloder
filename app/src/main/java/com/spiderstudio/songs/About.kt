@@ -70,10 +70,10 @@ fun AboutScreen(onBack: () -> Unit) {
         }
 
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Image(painterResource(R.drawable.ic_logo_mark), contentDescription = null, modifier = Modifier.size(72.dp))
-            Text("Amrtune", color = C.Text, fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Image(painterResource(R.drawable.ic_logo_mark), contentDescription = null, modifier = Modifier.size(width = 46.dp, height = 72.dp))
+            Text("Stow", color = C.Text, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             Text("النسخة $version", color = C.Muted, fontSize = 13.sp)
-            Text("من spiderstudio", color = C.Teal, fontSize = 13.sp)
+            Text("من Spider Studio", color = C.Teal, fontSize = 13.sp)
         }
 
         Card2 {
@@ -86,7 +86,7 @@ fun AboutScreen(onBack: () -> Unit) {
 
         Section("الترخيص") {
             Text(
-                "Amrtune برنامج حر، مرخّص بموجب رخصة GNU العمومية الإصدار 3 (GPL-3.0)، لأنو بيعتمد على مكتبات بنفس الرخصة. " +
+                "Stow برنامج حر، مرخّص بموجب رخصة GNU العمومية الإصدار 3 (GPL-3.0)، لأنو بيعتمد على مكتبات بنفس الرخصة. " +
                     "من حقك استعماله ودراسته وتعديله ومشاركته بنفس الشروط، وهو بدون أي ضمان. " +
                     "نص الرخصة الكامل: gnu.org/licenses/gpl-3.0",
                 color = C.Muted, fontSize = 13.sp, lineHeight = 21.sp,
@@ -121,6 +121,15 @@ fun AboutScreen(onBack: () -> Unit) {
                     Text(lib.by, color = C.Muted, fontSize = 12.sp)
                 }
             }
+        }
+        Column(
+            Modifier.fillMaxWidth().padding(top = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Image(painterResource(R.drawable.ic_spider_studio), contentDescription = null, modifier = Modifier.size(64.dp))
+            Text("Spider Studio", color = C.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text("One Network. Endless Ideas.", color = C.Muted, fontSize = 12.sp)
         }
         Spacer(Modifier.height(24.dp))
     }

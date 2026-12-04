@@ -14,8 +14,8 @@ android {
         applicationId = "com.spiderstudio.songs"
         minSdk = 29
         targetSdk = 34
-        versionCode = 13
-        versionName = "1.1"
+        versionCode = 14
+        versionName = "1.2"
 
         // كود MP3 الأصلي (LAME): نكتفي بمعمارية الموبايلات الحديثة
         ndk { abiFilters += listOf("arm64-v8a") }   // yt-dlp (بايثون+ffmpeg) ثقيل: معمارية موبايلات اليوم فقط

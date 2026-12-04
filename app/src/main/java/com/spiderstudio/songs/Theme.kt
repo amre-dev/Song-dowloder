@@ -10,16 +10,17 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.addPathNodes
 import androidx.compose.ui.unit.dp
 
-/** ألوان هوية Amrtune (داكن + تركوازي). */
+/** ألوان هوية Stow ضمن Spider Studio. */
 object C {
-    val Bg = Color(0xFF030D1B)
-    val Card = Color(0xFF0D1B2B)
-    val Card2 = Color(0xFF14263A)
-    val Border = Color(0xFF1A2D43)
+    // هوية Spider Studio: أسود/جرافيت/فضي. لون Stow المميّز: التركوازي.
+    val Bg = Color(0xFF060A0B)
+    val Card = Color(0xFF0E1316)
+    val Card2 = Color(0xFF151B1F)
+    val Border = Color(0xFF232A2F)
     val Teal = Color(0xFF34D3B0)
-    val OnTeal = Color(0xFF03241D)
-    val Text = Color(0xFFEAF0F6)
-    val Muted = Color(0xFF8A98AB)
+    val OnTeal = Color(0xFF03201A)
+    val Text = Color(0xFFEDF1F2)
+    val Muted = Color(0xFF8E959C)
     val Red = Color(0xFFFF7A7A)
 }
 

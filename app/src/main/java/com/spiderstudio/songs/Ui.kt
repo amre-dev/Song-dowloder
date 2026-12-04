@@ -219,15 +219,9 @@ private fun Header() {
         Modifier.fillMaxWidth().padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Image(painterResource(R.drawable.ic_logo_mark), contentDescription = null, modifier = Modifier.size(44.dp))
+        Image(painterResource(R.drawable.ic_logo_mark), contentDescription = null, modifier = Modifier.size(width = 28.dp, height = 44.dp))
         Spacer(Modifier.width(12.dp))
-        Text(
-            buildAnnotatedString {
-                append("Amr")
-                withStyle(SpanStyle(color = C.Teal)) { append("tune") }
-            },
-            color = C.Text, fontSize = 28.sp, fontWeight = FontWeight.Bold,
-        )
+        Text("Stow", color = C.Text, fontSize = 30.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -600,7 +594,7 @@ private fun SettingsScreen() {
             val version = remember {
                 try { ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName ?: "" } catch (e: Exception) { "" }
             }
-            SettingRow("Amrtune", "النسخة $version") {}
+            SettingRow("Stow", "النسخة $version") {}
             HorizontalDivider(color = C.Border)
             SettingRow("مكان الحفظ", "الصوت: الموسيقى ← SongsDownloader\nالفيديو: الأفلام ← SongsDownloader") {}
             HorizontalDivider(color = C.Border)

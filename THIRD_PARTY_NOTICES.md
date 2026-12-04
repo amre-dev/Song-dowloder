@@ -1,6 +1,6 @@
-# Third-party notices — Amrtune
+# Third-party notices — Stow
 
-Amrtune is free software released under the **GNU General Public License v3.0** (see `LICENSE`).
+Stow is free software released under the **GNU General Public License v3.0** (see `LICENSE`).
 
 It uses the following third-party components:
 
@@ -20,5 +20,5 @@ It uses the following third-party components:
 | nanojson | Apache-2.0 | transitive (NewPipe Extractor) |
 | Protocol Buffers (Lite) | BSD-3-Clause | transitive (NewPipe Extractor) |
 
-Amrtune is not affiliated with, endorsed by, or sponsored by YouTube or Google.
+Stow is not affiliated with, endorsed by, or sponsored by YouTube or Google.
 Use it only for content you are allowed to download, and respect copyright law and the terms of service of the sites you use.
